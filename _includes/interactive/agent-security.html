@@ -1,0 +1,42 @@
+{% assign oauth = false %}
+{% if include.kind == 'oauth' %}{% assign oauth = true %}{% endif %}
+<figure class="interactive-security agent-flow" data-agent-flow="{{ include.kind }}" aria-labelledby="{{ include.kind }}-heading">
+  <div class="interactive-security__header">
+    <p class="interactive-security__eyebrow">{% if oauth %}OAuth 2.0{% else %}Defense in Depth{% endif %}</p>
+    <h3 id="{{ include.kind }}-heading">{% if oauth %}누구의 권한으로 API를 호출할까?{% else %}보증 청구 요청은 어디서 멈출까?{% endif %}</h3>
+    <p>{% if oauth %}Auth Manager가 인증을 중개하는 예시다. 실제 자격 증명은 표시하지 않는다.{% else %}교육용 예시다. 실제 검사 위치와 순서는 호출 경로와 정책에 따라 달라진다.{% endif %}</p>
+  </div>
+  <div data-panel hidden>
+    <label for="{{ include.kind }}-choice">{% if oauth %}인증 방식{% else %}요청 시나리오{% endif %}</label>
+    <select id="{{ include.kind }}-choice">
+      {% if oauth %}
+        <option value="own">2LO · 에이전트 자체 권한</option>
+        <option value="delegated">3LO · 사용자 위임 권한</option>
+      {% else %}
+        <option value="lookup">A · 보증 정보 조회</option>
+        <option value="write">B · 권한 없는 데이터 변경</option>
+        <option value="external">C · 미허용 외부 목적지</option>
+        <option value="content">D · 악성 콘텐츠 전달</option>
+        <option value="memory">E · 다른 사용자의 기억 조회</option>
+      {% endif %}
+    </select>
+    <div class="agent-flow__nodes" aria-hidden="true"></div>
+    <div class="agent-flow__nav">
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="-1">이전</button>
+      <strong data-count></strong>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="1">다음</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="0">초기화</button>
+    </div>
+    <div class="agent-flow__detail" aria-live="polite" aria-atomic="true">
+      <strong data-request></strong>
+      <div data-route></div>
+      <div data-check></div>
+      <p data-reason></p>
+    </div>
+  </div>
+  <p data-fallback>{% if oauth %}2LO에서는 클라이언트가 자체 인증으로 토큰을 받는다. 3LO에서는 사용자 동의 후 인가 코드를 토큰으로 교환한다.{% else %}정상 조회는 응답 검사를 거쳐 사용자에게 돌아간다. 변경은 IAM, 외부 전송은 Egress 정책, 악성 지시는 콘텐츠 정책, 타인의 기억 조회는 범위 조건에서 막힌다.{% endif %}</p>
+</figure>
+{% if oauth %}
+<script defer src="{{ '/assets/js/interactive-layout.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/agent-security.js' | relative_url }}"></script>
+{% endif %}
