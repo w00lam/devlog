@@ -21,12 +21,7 @@
       {% endif %}
     </select>
     <div class="agent-flow__nodes" aria-hidden="true"></div>
-    <div class="agent-flow__nav">
-      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="-1">이전</button>
-      <strong data-count></strong>
-      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="1">다음</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="0">초기화</button>
-    </div>
+    {% include interactive/agent-nav.html %}
     <div class="agent-flow__detail" aria-live="polite" aria-atomic="true">
       <strong data-request></strong>
       <div data-route></div>

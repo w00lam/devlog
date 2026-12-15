@@ -408,3 +408,50 @@
     }
   }
 }
+
+.adk {
+  .agent-flow__nodes button,
+  .adk-edges > div {
+    border: 1px solid var(--security-border);
+    border-radius: 0.45rem;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .adk-edges {
+    display: grid;
+    gap: 0.25rem;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+
+    > div {
+      padding: 0.25rem 0.5rem;
+      border-left-width: 4px;
+    }
+  }
+
+  .agent-flow__nodes [aria-pressed='true'],
+  .adk-edges [data-active] {
+    border-color: var(--security-accent);
+    background: color-mix(in srgb, var(--security-accent) 10%, transparent);
+    box-shadow: inset 0 0 0 1px var(--security-accent);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--security-accent);
+    outline-offset: 2px;
+  }
+
+  // All panels size the same grid cell, including those hidden from readers.
+  .agent-flow__detail {
+    display: grid;
+
+    > div {
+      grid-area: 1 / 1;
+
+      &[aria-hidden='true'] {
+        visibility: hidden;
+      }
+    }
+  }
+}

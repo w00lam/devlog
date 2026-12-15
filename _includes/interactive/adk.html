@@ -1,0 +1,48 @@
+{% assign adk = site.data.adk %}
+{% assign mode = include.kind %}
+<figure class="interactive-security agent-flow adk" data-adk="{{ mode }}" aria-labelledby="adk-{{ mode }}">
+  <div class="interactive-security__header">
+    <p class="interactive-security__eyebrow">{% if mode == 'tools' %}ADK 2.0{% else %}Local development{% endif %}</p>
+    <h3 id="adk-{{ mode }}">{% if mode == 'tools' %}누가 어떤 도구를 쓸까?{% else %}우산 판매 분석 에이전트 검증하기{% endif %}</h3>
+    <p>{% if mode == 'tools' %}항목을 선택하면 직접 연결된 관계가 강조된다. 개발자가 터미널에서 Agents CLI를 바로 실행해도 된다.{% else %}학습용 예시로 실제 실행 결과와 무관하다. 개발 중에는 실행과 검사, 평가 순서를 바꿔도 된다.{% endif %}</p>
+  </div>
+  {% if mode == 'tools' %}
+    <div class="agent-flow__nodes">
+      {% for item in adk.tools %}
+        <button type="button" class="btn btn-sm" aria-pressed="{{ forloop.first }}">{{ item[0] }}</button>
+      {% endfor %}
+    </div>
+    <div class="adk-edges">
+      {% for edge in adk.edges %}
+        {% assign from_index = edge[0] %}
+        {% assign to_index = edge[1] %}
+        {% assign source = adk.tools[from_index] %}
+        {% assign target = adk.tools[to_index] %}
+        <div data-nodes="{{ edge[0] }} {{ edge[1] }}">{{ source[0] }} → {{ target[0] }} · {{ edge[2] }}</div>
+      {% endfor %}
+    </div>
+    {% assign panels = adk.tools %}
+  {% else %}
+    <div class="agent-flow__nodes">
+      {% for label in adk.nodes %}<span>{{ label }}</span>{% endfor %}
+    </div>
+    {% include interactive/agent-nav.html total=adk.steps.size %}
+    {% assign panels = adk.steps %}
+  {% endif %}
+  <div class="agent-flow__detail" aria-live="polite" aria-atomic="true">
+    {% for item in panels %}
+      <div data-info="{% if mode == 'cycle' %}{{ item[2] }}{% endif %}" {% unless forloop.first %}aria-hidden="true"{% endunless %}>
+        {% if mode == 'tools' %}
+          <strong>{{ item[0] }} · {{ item[1] }}</strong>
+          <p>{{ item[2] }}</p>
+        {% else %}
+          <strong>{{ forloop.index }}단계 · {{ item[0] }}</strong>
+          <div>Lint {{ item[3] }} · 응답 평가 {{ item[4] }}</div>
+          <p>{{ item[1] }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <noscript><p>{% if mode == 'tools' %}Antigravity가 개발 중에 스킬을 참조하고 ADK 프로젝트를 수정한다. 실행할 때는 런타임이 프로젝트 코드를 읽는다.{% else %}요구사항을 정하고 프로젝트와 의존성을 준비한다. 코드를 작성하고 실행한 뒤 코드 검사와 응답 평가를 따로 진행한다. 문제를 고치고 같은 입력으로 다시 실행한다.{% endif %}</p></noscript>
+</figure>
+{% if mode == 'tools' %}<script defer src="{{ '/assets/js/adk.js' | relative_url }}"></script>{% endif %}
