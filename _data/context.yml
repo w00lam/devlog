@@ -1,0 +1,50 @@
+call:
+  title: 같은 질문에 앞 문장을 붙여 보면
+  hint: 응답은 비교용 예시다. 선호도를 넣어도 답변 길이가 보장되지는 않는다.
+  options: [현재 요청만 전달, 이전 대화 정보 포함]
+  labels: [User, Agent Runtime, Session History, Context Window, LLM, Response]
+  steps:
+    - 사용자가 답변 길이를 정한다.
+    - 첫 답변까지 대화 기록에 남긴다.
+    - 첫 호출이 끝났다. 다음 입력은 아직 비어 있다.
+    - 사용자가 새 질문을 보냈다.
+    - 두 방식을 바꿔 가며 이번 입력과 저장된 기록을 비교해 보자.
+    - 모델은 이번 입력을 보고 답한다. 기록은 같아도 입력은 달라진다.
+memory:
+  title: User A가 다음 날 새 상담을 시작하면
+  hint: 저장 방식을 하나 고른 뒤 각 영역을 누르면 공유 범위를 볼 수 있다.
+  options: ['user: 설정 저장', Memory 생성 및 검색]
+  labels: [Session A Events, Session A State, User-scoped State, Memory Store, Session B Events, Session B State, Runtime Context]
+  scopes:
+    - A에서 주고받은 대화와 도구 실행 기록이다.
+    - 이번 주문 문의에서만 쓰는 값이다.
+    - SessionService가 같은 앱의 User A에게 공유하는 설정이다.
+    - MemoryService로 저장하고 검색하는 기억이다.
+    - B에서 새로 주고받은 내용만 기록한다.
+    - B의 작업 값이다. A의 주문 번호는 넘어오지 않는다.
+    - 이번 호출에 넣을 정보다. 저장소에서 읽은 값도 따로 넣어 줘야 한다.
+  steps:
+    - User A가 Session A를 연다.
+    - 'User A가 요청한다. “#8492 주문을 확인해 줘. 짧게 답해 줘.”'
+    - 주문 문의와 선호도가 대화 기록에 남는다.
+    - 주문 번호와 진행 상태를 세션에 적는다.
+    - 선호도를 저장한다.
+    - 같은 사용자가 Session B를 연다.
+    - B에서 반품 기한을 묻는다. A의 기록과 작업 값은 복사되지 않는다.
+    - 선호도를 읽어 반품 질문에 보탠다.
+size:
+  title: 대화를 더하면 입력도 길어질까?
+  hint: 막대는 입력 토큰 규모를 비교하는 예시다. 실제 토큰 수나 비용을 측정한 값은 아니다.
+  options: [전체 기록 전달, 오래된 기록 요약, 필요한 정보만 선택]
+  labels: [Session History, Context Window]
+  history:
+    - 일본 3박 4일 · 예산 80만 원
+    - 해산물 제외 · 예산 100만 원으로 변경
+    - 숙소는 교토역 앞
+    - 더블룸 가격 문의
+    - 조식 포함 여부 확인
+    - 체크인 시간 확인
+    - 객실 전망 비교
+    - 늦은 체크아웃 문의
+    - 공항버스 시간 확인
+    - 수하물 보관 문의

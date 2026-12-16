@@ -455,3 +455,75 @@
     }
   }
 }
+
+.context-demo {
+  .agent-flow__nav button {
+    background: var(--security-surface);
+    color: var(--security-accent);
+    border-color: currentcolor;
+
+    &:disabled { color: var(--security-muted); }
+  }
+
+  .context-grid > div > strong {
+    display: block;
+    position: sticky;
+    top: 0;
+    background: var(--security-bg);
+  }
+
+  .context-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+
+    > * {
+      display: block;
+      padding: 0.45rem;
+      border: 1px solid var(--security-border);
+      border-radius: 0.45rem;
+      height: 6rem;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      text-align: left;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: inherit;
+    }
+
+    span { display: block; white-space: pre-line; }
+    [hidden] { display: none; }
+
+    [data-active], [aria-pressed='true'] {
+      border-color: var(--security-accent);
+      background: color-mix(in srgb, var(--security-accent) 9%, transparent);
+    }
+  }
+
+  &[data-context='memory'] .context-grid > :last-child { grid-column: 1 / -1; }
+  &[data-context='size'] {
+    .context-grid > * { height: 15rem; }
+    .agent-flow__nav { grid-template-columns: 2fr 1fr 2fr; }
+    progress { width: 100%; accent-color: var(--security-accent); }
+    label { width: 100%; }
+  }
+
+  .agent-flow__detail {
+    display: block;
+    height: 6.5rem;
+    overflow: auto;
+  }
+
+  @media (max-width: 575px) {
+    padding: 0.75rem;
+
+    .context-grid > * { height: 8rem; }
+    .agent-flow__detail { height: 9rem; }
+    &[data-context='size'] .context-grid {
+      grid-template-columns: 1fr;
+      > * { height: 10rem; }
+    }
+  }
+}

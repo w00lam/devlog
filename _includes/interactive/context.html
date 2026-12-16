@@ -1,0 +1,45 @@
+{% assign demo = site.data.context[include.kind] %}
+<figure class="interactive-security agent-flow adk context-demo" data-context="{{ include.kind }}" aria-labelledby="ctx-{{ include.kind }}">
+  <div class="interactive-security__header">
+    <h3 id="ctx-{{ include.kind }}">{{ demo.title }}</h3>
+    <p>{{ demo.hint }}</p>
+  </div>
+  <select aria-label="{{ demo.title }} 방식 선택">
+    {% for option in demo.options %}<option>{{ option }}</option>{% endfor %}
+  </select>
+  <div class="context-grid">
+    {% for label in demo.labels %}
+      {% if demo.scopes %}
+        <button type="button" class="btn btn-sm" aria-pressed="false" data-scope="{{ demo.scopes[forloop.index0] }}">
+          <strong>{{ label }}</strong><span data-value>—</span>
+        </button>
+      {% else %}
+        <div {% if demo.history %}tabindex="0"{% endif %}>
+          <strong>{{ label }}</strong>
+          {% if demo.history and forloop.first %}
+            {% for line in demo.history %}<span data-line {% if forloop.index > 3 %}hidden{% endif %}>{{ line }}</span>{% endfor %}
+          {% else %}
+            <span data-value>—</span>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if demo.history %}
+    <label>입력 토큰 규모 (상대값) <progress max="{{ demo.history.size | plus: 4 }}" value="7"></progress></label>
+    <div class="agent-flow__nav">
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-add>대화 추가</button>
+      <strong data-count>3건</strong>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-move="0">초기화</button>
+    </div>
+  {% else %}
+    {% include interactive/agent-nav.html total=demo.steps.size %}
+  {% endif %}
+  <div class="agent-flow__detail" aria-live="polite" aria-atomic="true">
+    <span data-note>{{ demo.steps.first }}</span>
+    {% if demo.scopes %}<div data-description></div>{% endif %}
+  </div>
+  <noscript>단계를 이동하려면 JavaScript를 켜 주세요.</noscript>
+  <template>{% for step in demo.steps %}<span>{{ step }}</span>{% endfor %}</template>
+</figure>
+{% if include.kind == 'call' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}
