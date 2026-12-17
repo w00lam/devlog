@@ -48,3 +48,47 @@ size:
     - 늦은 체크아웃 문의
     - 공항버스 시간 확인
     - 수하물 보관 문의
+generation:
+  title: 세 문장에서 남길 기억을 골라 보자
+  hint: 개발 언어와 답변 스타일을 주제로 삼았다. 주제와 맥락에 따라 추출 결과는 달라진다.
+  labels: [Session Events, Extraction LLM, Raw Memory, Existing Memories, Consolidation, Memory Bank]
+  steps:
+    - 세 문장을 원문 그대로 읽는다.
+    - 날씨 인사는 이번 추출 주제에서 벗어난다.
+    - 두 가지를 추렸다. 아직 저장 전이다.
+    - 같은 사용자의 기억에서 답변 길이에 관한 항목을 찾았다.
+    - 개발 언어는 새로 추가하고 답변 선호도는 갱신하기로 했다.
+    - 두 항목을 저장했다. 원본 세 문장은 그대로다.
+revision:
+  title: 답변 길이가 바뀌면 Java도 다시 저장할까?
+  hint: 답변 선호도의 현재 값과 변경 이력을 비교해 보자.
+  labels: [현재 Memory · 답변, 현재 Memory · 기술, 새로 추출한 정보, 비교 결과, 이전 Revision, 최신 Revision]
+  steps:
+    - 기존 기억은 두 건이다. 답변 선호도의 첫 버전이 남아 있다.
+    - 새 대화에서 앞으로는 간결하게 답해 달라고 했다.
+    - 비교할 항목은 답변 길이다. Java는 그대로 둔다.
+    - 앞으로도 적용할 부탁이라 기존 기본값과 충돌한다.
+    - 선호도를 고치면서 새 버전이 함께 생겼다.
+    - 두 버전을 비교해 보자. 이전 값은 이력에만 남고 원본 대화는 그대로다.
+timing:
+  title: Redis를 설명하기 전에 기억을 찾을까?
+  hint: 같은 단계에서 방식을 바꿔 검색 여부와 답변 예시를 비교해 보자.
+  options: [Proactive · 미리 검색, Reactive · 도구 호출, Reactive · 검색 생략]
+  labels: [사용자 질문, 에이전트 판단, Memory 검색, Context, LLM 추론, 답변 예시]
+  steps:
+    - 사용자가 새 대화에서 질문한다.
+    - 답변 스타일부터 검색한다.
+    - 질문과 선호도를 함께 입력에 넣는다.
+    - 모델이 짧게 답해 달라는 부탁을 읽고 답을 만든다.
+    - 선호도를 참고한 한 문장 답변이다.
+injection:
+  title: 같은 부탁을 모델은 어디서 읽을까?
+  hint: 전달 위치가 달라도 답은 비슷할 수 있다. 아래 응답은 비교용 예시다.
+  options: [System Instructions, Conversation History Injection, Memory-as-a-Tool, Hybrid Strategy]
+  labels: [Current User Query, Retrieved Memories, System Instructions, Conversation History, Context Window, LLM Response]
+  steps:
+    - 이번에는 예제도 요청했다.
+    - 답변 길이와 예제 언어를 확인한다.
+    - 선호도를 시스템 지침에 적는다.
+    - 질문과 함께 모델에 전달한다.
+    - 모델이 이번 입력을 참고해 Java 예시를 짧게 썼다.

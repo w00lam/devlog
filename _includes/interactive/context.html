@@ -4,9 +4,11 @@
     <h3 id="ctx-{{ include.kind }}">{{ demo.title }}</h3>
     <p>{{ demo.hint }}</p>
   </div>
+  {% if demo.options %}
   <select aria-label="{{ demo.title }} 방식 선택">
     {% for option in demo.options %}<option>{{ option }}</option>{% endfor %}
   </select>
+  {% endif %}
   <div class="context-grid">
     {% for label in demo.labels %}
       {% if demo.scopes %}
@@ -42,4 +44,4 @@
   <noscript>단계를 이동하려면 JavaScript를 켜 주세요.</noscript>
   <template>{% for step in demo.steps %}<span>{{ step }}</span>{% endfor %}</template>
 </figure>
-{% if include.kind == 'call' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}
+{% if include.kind == 'call' or include.kind == 'generation' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}

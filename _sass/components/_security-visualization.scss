@@ -503,6 +503,11 @@
   }
 
   &[data-context='memory'] .context-grid > :last-child { grid-column: 1 / -1; }
+  &[data-context='generation'] .context-grid > :nth-child(-n+2) { height: 9rem; }
+  &[data-context='injection'] select { font-size: 0.85rem; }
+  @media (max-width: 400px) {
+    &[data-context='generation'] .context-grid > :nth-child(-n+2) { height: 11rem; }
+  }
   &[data-context='size'] {
     .context-grid > * { height: 15rem; }
     .agent-flow__nav { grid-template-columns: 2fr 1fr 2fr; }

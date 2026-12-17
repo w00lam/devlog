@@ -26,6 +26,81 @@
     ];
   }
 
+  // Rebuild each frame from the selected step so going back also undoes writes.
+  function generation(step) {
+    return {
+      cells: [
+        '저는 Java 개발자입니다.\n답변은 간결하게 해 주세요.\n오늘 날씨가 좋네요.',
+        step >= 2 && '선택 · 직업과 선호도\n제외 · 날씨 인사',
+        step >= 3 && 'Java 개발자\n간결한 답변 선호',
+        step >= 4 && '자세한 설명 선호',
+        step >= 5 && '추가 · Java\n갱신 · 답변 길이',
+        step >= 6 ? 'Java 개발자\n간결한 답변 선호' : '저장 전'
+      ],
+      active: [step - 1]
+    };
+  }
+
+  function revision(step) {
+    const changed = step >= 5;
+    return {
+      cells: [
+        changed ? '간결한 설명' : '자세한 설명',
+        'Java · 유지',
+        step >= 2 && '앞으로는 간결하게',
+        step >= 4 && '충돌 · 자세히 → 간결하게',
+        changed && 'v1 · 자세히',
+        changed ? 'v2 · 간결하게' : 'v1 · 자세히'
+      ],
+      active: [[0, 1], [2], [0], [3], [0, 5], [4, 5]][step - 1]
+    };
+  }
+
+  function timing(step, mode) {
+    const skip = mode === 2;
+    const searched = step >= (mode ? 3 : 2);
+    const notes = skip
+      ? ['모델이 바로 답할 수 있다고 판단한다.', '도구를 부르지 않아 선호도를 읽지 못했다.', '질문만 보고 답한다.', '답변 길이에 관한 부탁이 빠질 수 있다.']
+      : ['모델이 답변 스타일을 확인하기로 한다.', 'Memory Tool로 선호도를 찾는다.', '도구 결과를 넣고 모델을 다시 호출한다.'];
+    return {
+      cells: [
+        'Redis가 뭐야?',
+        step >= 2 && ['먼저 검색', '모델 판단 · 검색 필요', '모델 판단 · 바로 답변'][mode],
+        searched && (skip ? '생략' : '간결한 답변 선호'),
+        step >= (mode ? 4 : 3) && (skip ? '질문만 전달' : '질문 + 선호도'),
+        step >= 4 ? (skip ? '길이 지정 없음' : '짧게 설명') : mode && step >= 2 && '검색 여부 판단',
+        step === 5 && (skip ? 'Redis는 메모리에 데이터를 둔다. 캐시로도 쓴다.' : 'Redis는 메모리 기반 저장소다.')
+      ],
+      active: (mode ? [[0], [1], [2], [3, 4], [5]] : [[0], [2], [3], [4], [5]])[step - 1],
+      note: mode && notes[step - 2]
+    };
+  }
+
+  function injection(step, mode) {
+    const destinations = ['시스템 지침', '이전 대화 요약', '도구 결과', '시스템 지침 + 도구 결과'];
+    const style = '짧게 답변';
+    const both = style + ' · Java';
+    return {
+      cells: [
+        'Redis 예제도 보여 줘.',
+        step >= 2 && [both, both, '도구 조회 · ' + both, '도구 조회 · Java'][mode],
+        step >= 3 && [both, '기본 지침', '기본 지침', style][mode],
+        step >= 3 && ['추가 없음', '이전 대화 · ' + both, '도구 결과 · ' + both, '도구 결과 · Java'][mode],
+        step >= 4 && destinations[mode] + ' + 질문',
+        step === 5 && 'Java에서 값 저장\njedis.set("k", "v");'
+      ],
+      active: [[0], [1], [[2], [3], [3], [2, 3]][mode], [4], [5]][step - 1],
+      note: step === 3 && [
+        '두 항목을 시스템 지침에 넣는다.',
+        '이전 대화에서 가져온 정보라고 밝혀 대화 이력에 넣는다.',
+        '두 항목을 도구 결과로 대화 이력에 넣는다.',
+        '답변 길이는 지침에 미리 넣고 언어만 도구로 찾는다.'
+      ][mode]
+    };
+  }
+
+  const lifecycle = { generation, revision, timing, injection };
+
   for (const root of document.querySelectorAll('[data-context]:not([data-ready])')) {
     const find = (selector) => root.querySelector(selector);
     const select = find('select');
@@ -61,16 +136,18 @@
     }
 
     function render() {
-      const mode = select.selectedIndex;
+      const mode = select?.selectedIndex ?? 0;
       if (lines.length) return compare(mode);
       const isMemory = scopes.length > 0;
-      const data = isMemory ? memory(step, mode) : call(step, mode);
+      const frame = lifecycle[root.dataset.context]?.(step, mode);
+      const data = frame?.cells ?? (isMemory ? memory(step, mode) : call(step, mode));
       values.forEach((value, i) => {
         value.textContent = data[i] || '—';
-        value.parentElement.toggleAttribute('data-active', !isMemory && [0, 2, 4, 0, 3, 5][step - 1] === i);
+        const active = frame ? frame.active.includes(i) : !isMemory && [0, 2, 4, 0, 3, 5][step - 1] === i;
+        value.parentElement.toggleAttribute('data-active', active);
         value.parentElement.scrollTop = 0;
       });
-      let summary = steps[step - 1].textContent;
+      let summary = frame?.note || steps[step - 1].textContent;
       if (isMemory) {
         if (step === 5) summary = mode ? 'MemoryService로 선호도를 추출해 저장한다.' : 'SessionService에 사용자 설정을 기록한다.';
         if (step === 8) summary = (mode ? '기억을 검색해' : '사용자 설정을 읽어') + ' B의 질문에 보탠다.';
@@ -78,6 +155,7 @@
         find('[data-description]').textContent = scopes[selected]?.dataset.scope || '';
       }
       note.textContent = step + '단계 · ' + summary;
+      note.parentElement.scrollTop = 0;
       find('[data-count]').textContent = step + ' / ' + steps.length;
       moves.forEach((button) => {
         const next = step + Number(button.dataset.move);
@@ -93,7 +171,7 @@
       const offset = Number(button.dataset.move);
       if (!offset) {
         selected = -1;
-        select.selectedIndex = 0;
+        if (select) select.selectedIndex = 0;
         step = first;
       } else step += offset;
       render();
@@ -102,7 +180,7 @@
       step++;
       render();
     });
-    select.addEventListener('change', render);
+    select?.addEventListener('change', render);
     render();
     root.dataset.ready = 'true';
   }
