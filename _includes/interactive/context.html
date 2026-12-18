@@ -4,6 +4,7 @@
     <h3 id="ctx-{{ include.kind }}">{{ demo.title }}</h3>
     <p>{{ demo.hint }}</p>
   </div>
+  {% if demo.evaluation %}<fieldset disabled>{% endif %}
   {% if demo.options %}
   <select aria-label="{{ demo.title }} 방식 선택">
     {% for option in demo.options %}<option>{{ option }}</option>{% endfor %}
@@ -38,10 +39,11 @@
     {% include interactive/agent-nav.html total=demo.steps.size %}
   {% endif %}
   <div class="agent-flow__detail" aria-live="polite" aria-atomic="true">
-    <span data-note>{{ demo.steps.first }}</span>
+    <span data-note>{% if demo.evaluation %}카드가 열리지 않으면 위 본문의 예시를 참고해 주세요.{% else %}{{ demo.steps.first }}{% endif %}</span>
     {% if demo.scopes %}<div data-description></div>{% endif %}
   </div>
+  {% if demo.evaluation %}</fieldset>{% endif %}
   <noscript>단계를 이동하려면 JavaScript를 켜 주세요.</noscript>
   <template>{% for step in demo.steps %}<span>{{ step }}</span>{% endfor %}</template>
 </figure>
-{% if include.kind == 'call' or include.kind == 'generation' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}
+{% if include.kind == 'call' or include.kind == 'generation' or include.kind == 'checks' %}<script defer src="{{ '/assets/js/context.js' | relative_url }}"></script>{% endif %}

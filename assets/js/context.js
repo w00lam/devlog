@@ -99,11 +99,83 @@
     };
   }
 
-  const lifecycle = { generation, revision, timing, injection };
+  const shipping = '배송이 언제 시작되나요?';
+  const extra = '취소하려는 건 아니고 배송이 언제 시작되는지 궁금해요.';
+
+  function checks(step) {
+    const json = (category) => JSON.stringify({ orderId: '12345', category });
+    const baseline = json('DELIVERY');
+    return {
+      cells: [
+        '주문번호 12345인데 ' + shipping,
+        baseline,
+        step === 2 ? baseline.slice(0, -1) : step === 4 ? json('REFUND') : baseline,
+        step === 2 ? '실패 · JSON 파싱 오류' : '통과 · 필드와 타입 일치',
+        step === 3 ? '실패 · 3초' : '통과 · 1초',
+        ['통과 · DELIVERY', '평가 불가 · 파싱 실패', '통과 · DELIVERY', '실패 · REFUND'][step - 1]
+      ],
+      active: step === 1 ? [3, 4, 5] : [step + 1]
+    };
+  }
+
+  function coverage(step) {
+    const example = (question, answer) => question + '\n기대 ' + answer +
+      (step >= 2 ? '\n기존 ' + answer + '\n신규 ' + answer : '');
+    return {
+      cells: [
+        example(shipping, 'DELIVERY'),
+        example('주문을 취소하고 싶어요.', 'CANCEL'),
+        example('환불은 언제 되나요?', 'REFUND'),
+        step >= 3 && extra + '\n기대 DELIVERY',
+        step >= 2 && '기존 3/3 · 신규 3/3',
+        step >= 4 && '기존 DELIVERY\n신규 CANCEL'
+      ],
+      active: [[0, 1, 2], [4], [3], [5], [4, 5]][step - 1]
+    };
+  }
+
+  function routes(step, mode) {
+    const hidden = mode === 1;
+    const notes = hidden
+      ? ['사용자 A가 배송을 묻는다.', '같은 요청을 복사한다.', '각자 답한다. 기존 답은 새 답을 기다리지 않고 보낼 수 있다.', '새 답은 평가에만 쓴다.', '담당자가 로그에서 같은 요청의 두 답을 대조한다.']
+      : ['테스트 사용자 A가 배송을 묻는다.', '두 모델에 같은 문장을 보낸다.', '각 모델이 문의를 요약한다.', '평가 화면에 두 요약을 나란히 놓는다.', 'A가 더 구체적인 두 번째 요약을 골랐다고 하자.'];
+    return {
+      cells: [
+        ['A · 배송 시점\nB · 주문 취소', 'A · 배송 시점', 'UAT 담당자 A\n배송 시점'][mode],
+        step >= 2 && (mode ? 'A → 기존\nA → 신규' : 'A → 대조군\nB → 실험군'),
+        step >= 3 && (mode ? 'A → 배송 문의' : 'A → DELIVERY'),
+        step >= 3 && ['B → CANCEL', 'A → 발송 시점 문의', 'A → 발송 시점 문의'][mode],
+        step >= 4 && ['기존 → A\n신규 → B', '기존 → A\n신규 미노출', '두 답 → A\n① 배송 문의\n② 발송 시점 문의'][mode],
+        step >= 4 && ['그룹별 수정 기록', '기존 + 신규\n→ 평가 전용', step === 5 ? '선호 → ②' : '선택 대기'][mode],
+        step === 5 && ['서비스 분석자', '응답 검토자', 'UAT 담당자 A'][mode],
+        step === 5 && ['그룹별 수정률', '두 요약의 구체성', '①과 ②의 선호도'][mode]
+      ],
+      active: [[0], [1], [2, 3], [4, 5], [6, 7]][step - 1],
+      note: mode && notes[step - 1]
+    };
+  }
+
+  function diagnosis(step) {
+    return {
+      cells: [
+        step >= 3 ? '4개 · A B C + D\nD 기대 DELIVERY' : '3개 · A B C',
+        step >= 2 && extra + '\n기대 DELIVERY → 출력 CANCEL',
+        '3/3 · A B C 통과',
+        step >= 4 ? '3/4 · A B C 통과\nD 실패 · CANCEL' : step === 3 && '채점 전',
+        step >= 5 && '4/4 · A B C 통과\nD 통과 · DELIVERY',
+        step === 6 && '검증 중 · 결과 미정'
+      ],
+      active: [[0, 2], [1], [0], [3], [4], [5]][step - 1]
+    };
+  }
+
+  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis };
 
   for (const root of document.querySelectorAll('[data-context]:not([data-ready])')) {
     const find = (selector) => root.querySelector(selector);
     const select = find('select');
+    const evaluation = find('fieldset');
+    const scenarios = root.dataset.context === 'checks';
     const note = find('[data-note]');
     const lines = [...root.querySelectorAll('[data-line]')];
     const steps = find('template').content.children;
@@ -136,6 +208,7 @@
     }
 
     function render() {
+      if (scenarios) select.selectedIndex = step - 1;
       const mode = select?.selectedIndex ?? 0;
       if (lines.length) return compare(mode);
       const isMemory = scopes.length > 0;
@@ -143,6 +216,7 @@
       const data = frame?.cells ?? (isMemory ? memory(step, mode) : call(step, mode));
       values.forEach((value, i) => {
         value.textContent = data[i] || '—';
+        if (scenarios && i >= 3) value.dataset.result = data[i].split(' · ')[0];
         const active = frame ? frame.active.includes(i) : !isMemory && [0, 2, 4, 0, 3, 5][step - 1] === i;
         value.parentElement.toggleAttribute('data-active', active);
         value.parentElement.scrollTop = 0;
@@ -180,8 +254,13 @@
       step++;
       render();
     });
-    select?.addEventListener('change', render);
+    select?.addEventListener('change', () => {
+      if (evaluation) step = scenarios ? select.selectedIndex + 1 : first;
+      render();
+    });
+    if (evaluation && select) select.selectedIndex = 0;
     render();
+    if (evaluation) evaluation.disabled = false;
     root.dataset.ready = 'true';
   }
 })();

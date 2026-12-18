@@ -532,3 +532,29 @@
     }
   }
 }
+
+.context-demo fieldset {
+  .context-grid > div { height: 5rem; }
+  .context-grid > [data-active] {
+    border-inline-start: 4px solid var(--security-accent);
+    strong, span { color: var(--security-accent); }
+    span { font-weight: 600; }
+  }
+  .context-grid span[data-result='통과'] { color: var(--security-positive); }
+  .context-grid span[data-result='실패'] { color: var(--security-negative); }
+  .context-grid span[data-result='평가 불가'] { color: var(--security-muted); }
+  :focus-visible { outline: 2px solid var(--security-accent); outline-offset: 2px; }
+  .agent-flow__detail { height: 5rem; }
+  @media (max-width: 575px) {
+    .context-grid > div { height: 6.5rem; }
+    .agent-flow__detail { height: 7rem; }
+  }
+}
+
+.context-demo[data-context='coverage'] .context-grid > :nth-child(-n+4),
+.context-demo[data-context='diagnosis'] .context-grid > :nth-child(-n+2),
+.context-demo[data-context='checks'] .context-grid > :nth-child(-n+3),
+.context-demo[data-context='routes'] .context-grid > :nth-child(5) {
+  height: 8rem;
+  @media (max-width: 575px) { height: 11rem; }
+}
