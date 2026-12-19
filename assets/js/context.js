@@ -169,13 +169,64 @@
     };
   }
 
-  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis };
+  function climb(step, mode) {
+    return {
+      cells: [
+        '90건 · 2.5초\n평균 10원',
+        step >= 2 && '화요일 → 누락\n월요일 안내',
+        step >= 3 && (mode ? '지시가 모호함' : '입력에 날짜 없음'),
+        step >= 4 && (mode ? 'Prompt\n예외 지시 추가' : 'Context\n두 필드 복원'),
+        step >= 5 && (step === 5 ? '100건 재평가' : mode ? '91건 · 2.6초\n평균 11원' : '97건 · 2.6초\n평균 11원'),
+        step === 7 && (mode ? '되돌리기' : '유지')
+      ],
+      active: [[0], [1], [2], [3], [4], [0, 4], [5]][step - 1],
+      note: step === 7 && (mode ? '정답이 4건 부족하다. 지시를 되돌리고 입력을 살펴본다.' : '세 기준을 충족했고 일반 주문도 그대로 맞혔다. 다음 실험의 기준으로 삼는다.')
+    };
+  }
+
+  function layers(step, mode) {
+    const target = [2, 3, 4, 5][mode];
+    const cells = ['추론 수준', '지시와 예시', '도구 설명', '검색 조건', '종료 조건', '외부 응답'];
+    cells[target] = '우선 확인\n' + cells[target];
+    return { cells, active: [target] };
+  }
+
+  function tradeoffs(step, mode) {
+    const [quality, time, cost] = [[98, 4, 16], [87, 2, 8], [96, 3, 12]][mode];
+    const pass = (ok) => ok ? '충족' : '미달';
+    return {
+      cells: [
+        `90 → ${quality}건\n95건 이상 · ${pass(quality >= 95)}`,
+        `2.5 → ${time}초\n3초 이하 · ${pass(time <= 3)}`,
+        `10 → ${cost}원\n12원 이하 · ${pass(cost <= 12)}`
+      ],
+      active: []
+    };
+  }
+
+  function capacity(step, mode) {
+    const reserved = [3, 6, 9][mode];
+    const bars = [4, 9, 6, 5].map((load) => {
+      const used = Math.min(load, reserved);
+      return [used, load - used, reserved - used];
+    });
+    return {
+      cells: bars.map(([used, extra, idle]) =>
+        `수요 ${used + extra} · PT ${used}\nPayGo ${extra} · 유휴 ${idle}`),
+      bars,
+      active: []
+    };
+  }
+
+  const lifecycle = { generation, revision, timing, injection, checks, coverage, routes, diagnosis,
+    climb, layers, tradeoffs, capacity };
 
   for (const root of document.querySelectorAll('[data-context]:not([data-ready])')) {
     const find = (selector) => root.querySelector(selector);
     const select = find('select');
     const evaluation = find('fieldset');
-    const scenarios = root.dataset.context === 'checks';
+    const scenarios = evaluation?.hasAttribute('data-scenarios');
+    const hypothesis = root.dataset.context === 'climb';
     const note = find('[data-note]');
     const lines = [...root.querySelectorAll('[data-line]')];
     const steps = find('template').content.children;
@@ -209,6 +260,7 @@
 
     function render() {
       if (scenarios) select.selectedIndex = step - 1;
+      if (hypothesis) select.disabled = step !== 3;
       const mode = select?.selectedIndex ?? 0;
       if (lines.length) return compare(mode);
       const isMemory = scopes.length > 0;
@@ -216,7 +268,12 @@
       const data = frame?.cells ?? (isMemory ? memory(step, mode) : call(step, mode));
       values.forEach((value, i) => {
         value.textContent = data[i] || '—';
-        if (scenarios && i >= 3) value.dataset.result = data[i].split(' · ')[0];
+        if (root.dataset.context === 'checks' && i >= 3) value.dataset.result = data[i].split(' · ')[0];
+        if (frame?.bars) {
+          [...value.nextElementSibling.children].forEach((part, j) => {
+            part.style.width = frame.bars[i][j] / 9 * 100 + '%';
+          });
+        }
         const active = frame ? frame.active.includes(i) : !isMemory && [0, 2, 4, 0, 3, 5][step - 1] === i;
         value.parentElement.toggleAttribute('data-active', active);
         value.parentElement.scrollTop = 0;
@@ -228,7 +285,7 @@
         scopes.forEach((button, i) => button.setAttribute('aria-pressed', i === selected));
         find('[data-description]').textContent = scopes[selected]?.dataset.scope || '';
       }
-      note.textContent = step + '단계 · ' + summary;
+      note.textContent = (scenarios ? select.value : step + '단계') + ' · ' + summary;
       note.parentElement.scrollTop = 0;
       find('[data-count]').textContent = step + ' / ' + steps.length;
       moves.forEach((button) => {
@@ -255,7 +312,7 @@
       render();
     });
     select?.addEventListener('change', () => {
-      if (evaluation) step = scenarios ? select.selectedIndex + 1 : first;
+      if (evaluation && !hypothesis) step = scenarios ? select.selectedIndex + 1 : first;
       render();
     });
     if (evaluation && select) select.selectedIndex = 0;

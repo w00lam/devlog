@@ -534,6 +534,16 @@
 }
 
 .context-demo fieldset {
+  .capacity-bar {
+    display: flex;
+    margin-top: 0.35rem;
+    height: 0.55rem;
+    background: var(--security-border);
+    i:first-child { background: var(--security-accent); }
+    i:nth-child(2) { background: repeating-linear-gradient(45deg, var(--security-negative) 0 3px, transparent 3px 5px); }
+    i:last-child { outline: 1px dashed currentcolor; outline-offset: -1px; }
+    i[style='width: 0%;'] { visibility: hidden; }
+  }
   .context-grid > div { height: 5rem; }
   .context-grid > [data-active] {
     border-inline-start: 4px solid var(--security-accent);
@@ -548,6 +558,23 @@
   @media (max-width: 575px) {
     .context-grid > div { height: 6.5rem; }
     .agent-flow__detail { height: 7rem; }
+  }
+}
+
+.context-demo[data-context='tradeoffs'] .context-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 575px) {
+    grid-template-columns: 1fr;
+    > div { height: 5rem; }
+  }
+}
+
+.context-demo:is([data-context='climb'], [data-context='layers'], [data-context='capacity'], [data-context='tradeoffs']) {
+  fieldset { min-width: 0; }
+  .context-grid > div { height: 6.5rem; }
+  @media (max-width: 400px) {
+    .context-grid > div { height: 8.5rem; }
+    .agent-flow__detail { height: 9rem; }
   }
 }
 
